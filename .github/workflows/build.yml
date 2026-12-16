@@ -18,7 +18,15 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Install Android build tools
-        run: sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+        run: |
+          sdk="$RUNNER_TEMP/small-planet-sdk"
+          mkdir -p "$sdk/platforms" "$sdk/build-tools"
+          curl --fail --silent --show-error --location --retry 3 https://dl.google.com/android/repository/platform-34-ext7_r03.zip -o "$RUNNER_TEMP/platform-34.zip"
+          curl --fail --silent --show-error --location --retry 3 https://dl.google.com/android/repository/build-tools_r34-linux.zip -o "$RUNNER_TEMP/tools-34.zip"
+          unzip -q "$RUNNER_TEMP/platform-34.zip" -d "$sdk/platforms"
+          unzip -q "$RUNNER_TEMP/tools-34.zip" -d "$sdk/build-tools"
+          mv "$sdk/build-tools/android-14" "$sdk/build-tools/34.0.0"
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
       - name: Package and verify APK
         run: |
           unzip -q small-planet-android.zip -d project
